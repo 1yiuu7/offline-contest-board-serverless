@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>即時留言板</title>
+  <meta name="description" content="專為線下競賽團隊設計的即時留言板系統，免安裝、免登入。">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- CryptoJS for client-side AES encryption -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- MQTT.js client library -->
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <main class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <h1 class="logo-text">CollabSync</h1>
+        <span class="version-badge">雲端免伺服器版</span>
+      </div>
+      <p class="logo-sub">線下競賽專用免登入即時留言板</p>
+      
+      <!-- Network Connection Status -->
+      <div class="connection-status-bar">
+        <span id="conn-text">傳輸通道初始化中...</span>
+      </div>
+    </header>
+
+    <!-- SECTION 1: JOIN / CREATE ROOM -->
+    <section id="setup-screen" class="screen-card active">
+      <div class="card-header">
+        <h2>即時留言板</h2>
+        <p>免登入・無配置・防弊不留痕跡</p>
+      </div>
+
+      <div class="card-body">
+        <!-- Input 1: Nickname -->
+        <div class="input-group">
+          <label for="nickname-input" class="input-label">您的名字</label>
+          <div class="input-wrapper">
+            <input type="text" id="nickname-input" placeholder="請輸入名字" maxlength="20" required>
+          </div>
+        </div>
+
+        <div class="compact-actions">
+          <button id="btn-create-room" class="btn btn-create">創建新群組</button>
+          
+          <div class="divider">
+            <span>或</span>
+          </div>
+          
+          <div class="join-box">
+            <input type="text" id="room-code-input" placeholder="輸入四位數房號" maxlength="4" pattern="\d{4}">
+            <button id="btn-join-room" class="btn btn-primary">加入房間</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-footer">
+        <span class="security-badge">訊息於瀏覽器端加密，關閉網頁即徹底銷毀</span>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CHAT INTERFACE -->
+    <section id="chat-screen" class="screen-card">
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div class="room-info">
+          <div class="info-item">
+            <span class="info-label">房間代號</span>
+            <div class="code-container">
+              <span id="display-room-code" class="room-code-badge">----</span>
+              <button id="btn-copy-link" class="btn-copy-text" title="複製邀請連結">複製連結</button>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-label">使用者暱稱</span>
+            <span id="display-nickname" class="nickname-badge">--</span>
+          </div>
+        </div>
+
+        <!-- Active Users Panel -->
+        <div class="users-summary">
+          <span class="users-label">線上成員 (<span id="user-count">0</span>)</span>
+          <div class="users-list-wrapper">
+            <div id="users-inline-list" class="users-inline-list"></div>
+          </div>
+        </div>
+
+        <button id="btn-leave" class="btn btn-secondary btn-sm">離開房間</button>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-messages-container">
+        <div id="chat-messages" class="chat-messages font-monospace">
+          <div class="system-message">請先加入或創建群組...</div>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input-area">
+        <div class="input-box-container">
+          <textarea id="message-input" placeholder="請輸入訊息或貼上程式碼 / Linux 指令... (Shift + Enter 換行)" rows="1"></textarea>
+          <div class="input-actions">
+            <span class="shortcut-tip">Enter 發送 / Shift+Enter 換行</span>
+            <button id="btn-send" class="btn btn-primary" disabled>發送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Custom JS -->
+  <script src="app.js"></script>
+</body>
+</html>
